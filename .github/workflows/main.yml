@@ -9,13 +9,15 @@ jobs:
     timeout-minutes: 360
 
     steps:
-      - name: Enable RDP
+      - name: Enable RDP and Disable NLA
+        shell: pwsh
         run: |
           Set-ItemProperty -Path 'HKLM:\System\CurrentControlSet\Control\Terminal Server' -Name "fDenyTSConnections" -Value 0
           Enable-NetFirewallRule -DisplayGroup "Remote Desktop"
-          Set-ItemProperty -Path 'HKLM:\System\CurrentControlSet\Control\Terminal Server\WinStations\RDP-Tcp' -name "UserAuthentication" -value 0
-          Restart-Service TermService -Force
+          Set-ItemProperty -Path 'HKLM:\System\CurrentControlSet\Control\Terminal Server\WinStations\RDP-Tcp' -Name "UserAuthentication" -Value 0
+          Set-ItemProperty -Path 'HKLM:\SOFTWARE\Policies\Microsoft\Windows NT\Terminal Services' -Name "UserAuthentication" -Value 0 -ErrorAction SilentlyContinue
           Restart-Service -Name TermService -Force
+          
 
       - name: Create RDP User
         run: |
